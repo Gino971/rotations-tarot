@@ -1,5 +1,5 @@
-import { timerRemaining, timerText, adjustTimer } from './timer.js?v=128'
-import { optionsFor, normalizeExclusions, maxRounds, movementDetails, createPlan, encountersFor, tableVisitsFor, drawSlotsFor, drawGroupSizesFor, positionsFor, seats, drawOrderWithNorth, exchangeAndRecalculate, applyRoundOrders } from './engine.js?v=128'
+import { timerRemaining, timerText, adjustTimer } from './timer.js?v=136'
+import { optionsFor, normalizeExclusions, maxRounds, movementDetails, createPlan, encountersFor, tableVisitsFor, drawSlotsFor, drawGroupSizesFor, positionsFor, seats, drawOrderWithNorth, exchangeAndRecalculate, applyRoundOrders } from './engine.js?v=136'
 
 const $ = id => document.getElementById(id)
 const storageKey = 'rotations-tarot-v1'
@@ -412,7 +412,49 @@ function changePlacement(value) {
   updateNavigationButtons(); persist()
 }
 
+function renderPrintSheets(playerId = 0) {
+  const container = $('print-sheets')
+  container.replaceChildren()
+  if (!plan) return
+  let page
+  let printed = 0
+  for (let id = 1; id <= plan.count; id++) {
+    if (playerId && id !== playerId) continue
+    if (printed % 4 === 0) {
+      page = document.createElement('div')
+      page.className = 'tracking-page'
+      container.append(page)
+    }
+    const card = document.createElement('article')
+    card.className = 'tracking-sheet'
+    card.innerHTML = `<h2>Fiche de suivi · Joueur ${id}</h2>
+      <p>Rotations tarot · ${plan.count} joueurs · ${plan.rounds} manches</p>
+      <p class="sheet-name">Nom : __________________________________</p>
+      <div class="sheet-scores"><table><colgroup><col class="sheet-round"><col class="sheet-position"><col><col></colgroup>
+      <thead><tr><th scope="col">Manche</th><th scope="col">Place</th><th scope="col">Score de la manche</th><th scope="col">Total</th></tr></thead>
+      <tbody>${positionsFor(plan, id).map((position, index) => {
+        const place = position.pending ? '<span class="sheet-status">À définir</span>' : position.excluded ? '<span class="sheet-status">Exclu</span>' : position.seat.startsWith('Exempt') ? `<span class="sheet-status">${position.seat}<br>Table ${position.table}</span>` : `${position.short}${position.table}`
+        return `<tr><th scope="row">${index + 1}</th><td>${place}</td><td></td><td></td></tr>`
+      }).join('')}${'<tr class="sheet-unused"><td></td><td></td><td></td><td></td></tr>'.repeat(Math.max(0, 6 - plan.rounds))}</tbody><tfoot><tr><th scope="row" colspan="3">Total général</th><td></td></tr></tfoot></table></div>`
+    page.append(card)
+    printed++
+  }
+}
+
+let printPlayerId = 0
+function printPlayerSheets(id = 0) {
+  if (!plan || drawing) return
+  printPlayerId = id
+  renderPrintSheets(id)
+  try { window.print() } finally { printPlayerId = 0 }
+}
+$('print-all-players').addEventListener('click', () => printPlayerSheets())
+$('print-selected-player').addEventListener('click', () => printPlayerSheets(selectedPlayer))
+window.addEventListener('beforeprint', () => renderPrintSheets(printPlayerId))
+
 function renderPlayers() {
+  $('print-selected-player').hidden = view !== 'player' || !selectedPlayer
+  $('print-selected-player').textContent = `Imprimer la fiche du joueur ${selectedPlayer}`
   $('player-cards').replaceChildren()
   for (let id = 1; id <= plan.count; id++) {
     if (selectedPlayer && selectedPlayer !== id) continue
@@ -475,6 +517,7 @@ function renderRound() {
 
 function selectView(nextView) {
   view = nextView
+  $('print-selected-player').hidden = view !== 'player' || !selectedPlayer
   const toggle = $('toggle-placement-view')
   const target = view === 'player' ? 'round' : 'player'
   toggle.replaceChildren($(`by-${target}`).querySelector('svg').cloneNode(true))

@@ -151,3 +151,34 @@ main:has(.settings-heading){padding-top:0!important}.page-heading.settings-headi
 #north-options{margin:0 0 20px}#north-options summary{cursor:pointer;font-size:14px;font-weight:600}#north-selectors{margin-top:14px}#north-selectors select{min-height:38px;font-size:14px;padding:6px 10px}
 
 .help-panel{max-width:760px}.help-panel details{background:white;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}.help-panel summary{font-size:15px;font-weight:650;cursor:pointer;color:var(--green)}.help-panel p{font-size:14px;margin-top:12px}.topbar .page-navigation{flex-shrink:1}@media(max-width:500px){.topbar{gap:6px;padding:0 8px}.topbar .page-navigation{gap:1px}.topbar .page-navigation a{width:30px}.topbar .brand-icon{display:none}}
+
+.help-panel ol{padding-left:22px;font-size:14px;line-height:1.6;color:var(--muted)}.help-panel li+li{margin-top:8px}
+
+/* Printable player itineraries, independent of the current view and filters. */
+#print-sheets{display:none}.print-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px;align-items:center}.print-actions .hint{flex-basis:100%;margin:0}
+@media print{
+  @page{size:A4 portrait;margin:10mm}
+  body> :not(#print-sheets){display:none!important}
+  #print-sheets{display:block!important;color:#000;font-family:Arial,sans-serif}
+  /* The 1 mm allowance avoids an extra blank page from print rounding. */
+  .tracking-page{width:100%;height:276mm;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:5mm;break-inside:avoid;break-after:page}
+  .tracking-page:last-child{break-after:auto}
+  .tracking-sheet{display:flex;flex-direction:column;break-inside:avoid;border:1px dashed #777;padding:5mm;min-width:0;min-height:0}
+  .tracking-sheet h2{font-size:15pt;line-height:1.2;letter-spacing:0;margin:0 0 2mm;color:#000}
+  .tracking-sheet p{font-size:10.5pt;line-height:1.3;color:#000;margin:0 0 2mm}
+  .tracking-sheet .sheet-name{margin:3mm 0 4mm}
+  .tracking-sheet .sheet-scores{flex:1;min-height:0}
+  .tracking-sheet table{width:100%;height:100%;table-layout:fixed;border-collapse:collapse;font-size:12pt}
+  .tracking-sheet .sheet-round{width:14mm}
+  .tracking-sheet .sheet-position{width:17mm}
+  .tracking-sheet th,.tracking-sheet td{border:1px solid #999;padding:1.5mm 1mm;text-align:center;color:#000;line-height:1.2}
+  .tracking-sheet thead th{font-size:10pt}
+  .tracking-sheet thead th:first-child{font-size:9pt}
+  .tracking-sheet thead tr{height:12mm}
+  .tracking-sheet tbody tr{height:12mm}
+  .tracking-sheet tfoot tr{height:11mm}
+  .tracking-sheet tbody td:nth-child(2){font-weight:bold}
+  .tracking-sheet .sheet-status{font-size:9pt}
+  .tracking-sheet tfoot th{text-align:right;padding-right:3mm}
+  .tracking-sheet thead th{font-weight:bold}
+}

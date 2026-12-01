@@ -1,19 +1,20 @@
 import { calculRotationsRainbow, getMovementInfo } from './movements.js'
-import { optimizeRotations } from './optimizer.js?v=128'
+import { optimizeRotations } from './optimizer.js?v=136'
 
 export const seats = ['Nord', 'Sud', 'Est', 'Ouest', 'Exempt 1', 'Exempt 2']
 
 export function optionsFor(count) {
   if (!Number.isInteger(count) || count < 4 || count > 400) return []
-  if (count % 4 === 0) return [{ value: 'normal', label: 'Tables de 4', detail: `${count / 4} tables complètes.` }]
+  const tableLabel = (tables, size) => tables ? `${tables} table${tables > 1 ? 's' : ''} à ${size}` : ''
+  if (count % 4 === 0) return [{ value: 'normal', label: tableLabel(count / 4, 4), detail: `${count / 4} tables complètes.` }]
   const missing = 4 - count % 4
   const canPlaceMorts = Math.ceil(count / 4) >= missing
   const fiveTables = count % 4
   const fourTables = (count - fiveTables * 5) / 4
   return [
-    { value: 'morts', label: `Ajouter ${missing} mort${missing > 1 ? 's' : ''}`, detail: `${Math.ceil(count / 4)} tables de 4, avec ${missing} place${missing > 1 ? 's' : ''} vide${missing > 1 ? 's' : ''} au Nord.`, disabled: !canPlaceMorts },
-    ...([6, 7, 11].includes(count) ? [] : [{ value: 'mixed', label: `${fiveTables} table${fiveTables > 1 ? 's' : ''} de 5${fourTables > 0 ? ` et ${fourTables} table${fourTables > 1 ? 's' : ''} de 4` : ''}`, detail: 'Répartition sans table de 6.' }]),
-    ...(count % 4 === 1 ? [{ value: 'excluded', label: 'Exclus 1ere manche', detail: 'Choisissez l’exclu de la première manche. Toutes les rotations sont préparées avec les autres joueurs.' }] : [])
+    { value: 'morts', label: canPlaceMorts ? [tableLabel(Math.ceil(count / 4) - missing, 4), tableLabel(missing, 3)].filter(Boolean).join(' et ') : 'Tables à 4 et à 3 (indisponible)', detail: `${Math.ceil(count / 4)} tables de 4, avec ${missing} place${missing > 1 ? 's' : ''} vide${missing > 1 ? 's' : ''} au Nord.`, disabled: !canPlaceMorts },
+    ...([6, 7, 11].includes(count) ? [] : [{ value: 'mixed', label: [tableLabel(fourTables, 4), tableLabel(fiveTables, 5)].filter(Boolean).join(' et '), detail: 'Répartition sans table de 6.' }]),
+    ...(count % 4 === 1 ? [{ value: 'excluded', label: `${tableLabel((count - 1) / 4, 4)} et 1 joueur exclu`, detail: 'Choisissez l’exclu de la première manche. Toutes les rotations sont préparées avec les autres joueurs.' }] : [])
   ]
 }
 

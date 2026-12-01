@@ -140,6 +140,8 @@ test('a player may be excluded only once and conflicting later choices are clear
     const plan = createPlan(count, 1, 'mixed')
     const tables = plan.rotations['Manche 1']
     assert.ok(tables.every(t => t.joueurs.length <= 5))
-    if (![7,11].includes(count)) assert.match(option.label, new RegExp(`^${tables.filter(t=>t.joueurs.length===5).length} tables? de 5`))
+    const fours = tables.filter(t => t.joueurs.length === 4).length
+    const prefix = fours ? `${fours} tables? à 4 et ` : ''
+    assert.match(option.label, new RegExp(`^${prefix}${tables.filter(t=>t.joueurs.length===5).length} tables? à 5$`))
   }
 })
