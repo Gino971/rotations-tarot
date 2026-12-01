@@ -33,6 +33,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      # The artifact service can briefly return no files just after upload.
+      - name: Attendre la disponibilité des fichiers
+        run: sleep 30
       - name: Publier
         id: deployment
         uses: actions/deploy-pages@v4
