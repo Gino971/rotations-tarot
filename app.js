@@ -1,5 +1,5 @@
-import { timerRemaining, timerText, adjustTimer } from './timer.js?v=137'
-import { optionsFor, normalizeExclusions, maxRounds, movementDetails, createPlan, encountersFor, tableVisitsFor, drawSlotsFor, drawGroupSizesFor, positionsFor, seats, drawOrderWithNorth, exchangeAndRecalculate, applyRoundOrders } from './engine.js?v=137'
+import { timerRemaining, timerText, adjustTimer } from './timer.js?v=138'
+import { optionsFor, normalizeExclusions, maxRounds, movementDetails, createPlan, encountersFor, tableVisitsFor, drawSlotsFor, drawGroupSizesFor, positionsFor, seats, drawOrderWithNorth, exchangeAndRecalculate, applyRoundOrders } from './engine.js?v=138'
 
 const $ = id => document.getElementById(id)
 const storageKey = 'rotations-tarot-v1'
@@ -452,7 +452,65 @@ $('print-all-players').addEventListener('click', () => printPlayerSheets())
 $('print-selected-player').addEventListener('click', () => printPlayerSheets(selectedPlayer))
 window.addEventListener('beforeprint', () => renderPrintSheets(printPlayerId))
 
+let pdfGeneration = 0
+let pdfFile = null
+let pdfUrl = null
+function updatePdfButton() {
+  $('export-player-pdf').textContent = view === 'player' && selectedPlayer ? `PDF du joueur ${selectedPlayer}` : 'PDF / Canon PRINT'
+}
+$('export-player-pdf').addEventListener('click', async () => {
+  if (!plan || drawing) return
+  const generation = ++pdfGeneration
+  const id = view === 'player' ? selectedPlayer : 0
+  const snapshot = structuredClone(plan)
+  pdfFile = null
+  if (pdfUrl) { URL.revokeObjectURL(pdfUrl); pdfUrl = null }
+  $('share-pdf').hidden = true
+  $('download-pdf').hidden = true
+  $('pdf-instructions').hidden = true
+  $('pdf-title').textContent = id ? `Fiche du joueur ${id} en PDF` : 'Toutes les fiches en PDF'
+  $('pdf-status').textContent = 'Préparation du PDF…'
+  $('pdf-dialog').showModal()
+  try {
+    const { createTrackingSheetsPdf } = await import('./print-pdf.js?v=138')
+    const bytes = await createTrackingSheetsPdf(snapshot, id)
+    if (generation !== pdfGeneration) return
+    const name = id ? `rotations-joueur-${id}.pdf` : `rotations-${snapshot.count}-joueurs.pdf`
+    pdfFile = new File([bytes], name, { type: 'application/pdf' })
+    pdfUrl = URL.createObjectURL(pdfFile)
+    $('download-pdf').href = pdfUrl
+    $('download-pdf').download = name
+    $('download-pdf').hidden = false
+    let canShare = false
+    try { canShare = !!navigator.share && !!navigator.canShare?.({ files: [pdfFile] }) } catch { /* Saving the PDF remains available. */ }
+    $('share-pdf').hidden = !canShare
+    $('share-pdf').disabled = false
+    $('pdf-instructions').hidden = !canShare
+    const count = id ? 1 : snapshot.count
+    const pages = Math.ceil(count / 4)
+    $('pdf-status').textContent = `${count} fiche${count > 1 ? 's' : ''} · ${pages} page${pages > 1 ? 's' : ''} A4. ${canShare ? 'Le PDF est prêt à partager.' : 'Enregistrez le PDF, puis ouvrez-le dans Canon PRINT ou votre application d’impression.'}`
+  } catch {
+    if (generation === pdfGeneration) $('pdf-status').textContent = 'Le PDF n’a pas pu être préparé. Réessayez ou utilisez le bouton Imprimer.'
+  }
+})
+$('share-pdf').addEventListener('click', async () => {
+  if (!pdfFile) return
+  const file = pdfFile
+  $('share-pdf').disabled = true
+  try {
+    // This second tap gives iOS a fresh user gesture after PDF generation.
+    await navigator.share({ files: [file] })
+  } catch (error) {
+    if (file === pdfFile && error.name !== 'AbortError') $('pdf-status').textContent = 'Utilisez Enregistrer le PDF, puis ouvrez le fichier dans Canon PRINT.'
+  } finally {
+    if (file === pdfFile) $('share-pdf').disabled = false
+  }
+})
+$('close-pdf').addEventListener('click', () => $('pdf-dialog').close())
+$('pdf-dialog').addEventListener('close', () => { pdfGeneration++ })
+
 function renderPlayers() {
+  updatePdfButton()
   $('print-selected-player').hidden = view !== 'player' || !selectedPlayer
   $('print-selected-player').textContent = `Imprimer la fiche du joueur ${selectedPlayer}`
   $('player-cards').replaceChildren()
@@ -517,6 +575,7 @@ function renderRound() {
 
 function selectView(nextView) {
   view = nextView
+  updatePdfButton()
   $('print-selected-player').hidden = view !== 'player' || !selectedPlayer
   const toggle = $('toggle-placement-view')
   const target = view === 'player' ? 'round' : 'player'

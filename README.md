@@ -20,6 +20,8 @@ L’accès par HTTP au Mac permet de tester, mais ne permet pas le cache hors li
 
 ## Fiches de suivi
 
+Le bouton « PDF / Canon PRINT » produit directement le PDF des fiches. Sur iPhone, utiliser « Partager le PDF », puis choisir Canon PRINT ; sinon enregistrer le PDF et l’ouvrir dans l’application d’impression. Dans la vue par joueur, un numéro sélectionné limite le PDF à ce joueur ; « Tous » prépare les fiches de tout le monde. Le document est créé sur l’appareil, y compris hors ligne, sans envoi du plan à un serveur.
+
 Dans Placements, « Imprimer toutes les fiches » prépare les fiches de tous les joueurs. Pour une seule fiche, choisir un joueur précis dans la vue par joueur, puis utiliser le bouton d’impression individuel. Les fiches reprennent le tirage et les éventuelles permutations.
 
 Le format est A4 portrait, avec quatre fiches par page en deux lignes de deux. Garder une seule page par feuille et une échelle de 100 % dans la fenêtre d’impression. Chaque fiche comporte le joueur, un espace pour son nom, la manche, la place compacte (N3 = Nord table 3), le score de la manche, le total cumulé et le total général. Six lignes de même hauteur sont prévues ; les lignes non utilisées restent vierges. Les scores et les totaux se remplissent sur papier. L’enregistrement en PDF est également disponible depuis la fenêtre d’impression.

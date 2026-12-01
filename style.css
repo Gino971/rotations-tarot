@@ -156,6 +156,7 @@ main:has(.settings-heading){padding-top:0!important}.page-heading.settings-headi
 
 /* Printable player itineraries, independent of the current view and filters. */
 #print-sheets{display:none}.print-actions{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px;align-items:center}.print-actions .hint{flex-basis:100%;margin:0}
+.pdf-dialog{width:min(500px,calc(100% - 32px));border:1px solid var(--line);border-radius:16px;padding:24px;color:var(--green)}.pdf-dialog::backdrop{background:#123e3370}.pdf-dialog h2{font-size:22px}.pdf-dialog p{font-size:14px;margin:14px 0}.pdf-dialog-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}.pdf-dialog-actions .primary{margin:0;width:auto;justify-content:center;min-height:46px}.pdf-dialog-actions a{display:inline-flex;align-items:center;text-decoration:none}.pdf-dialog #close-pdf{margin-left:auto}
 @media print{
   @page{size:A4 portrait;margin:10mm}
   body> :not(#print-sheets){display:none!important}
