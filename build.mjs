@@ -4,7 +4,7 @@ import { generateArbitrationLibrary } from './documents.mjs'
 
 await generateArbitrationLibrary()
 
-const files = ['arbitrage.json', 'index.html', 'style.css', 'app.js', 'engine.js', 'timer.js', 'optimizer.js', 'movements.js', 'print-pdf.js', 'vendor/pdf-lib.esm.min.js', 'vendor/pdf-lib.LICENSE.md', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'sw.js']
+const files = ['arbitrage.json', 'index.html', 'canon-test.html', 'style.css', 'app.js', 'engine.js', 'timer.js', 'optimizer.js', 'movements.js', 'print-pdf.js', 'vendor/pdf-lib.esm.min.js', 'vendor/pdf-lib.LICENSE.md', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest', 'sw.js']
 const root = new URL('./', import.meta.url)
 const output = new URL('./dist/', root)
 await mkdir(output, { recursive: true })
